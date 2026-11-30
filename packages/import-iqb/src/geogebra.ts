@@ -435,9 +435,9 @@ export function translateGeoGebra(appDefinition: string, opts: {
         ...shapes.map(s => {
             switch (s.kind) {
                 case 'polygon': return `polygon(points: [${s.points.map(ref).join(', ')}]${s.neutral ? ', tone: neutral' : ''})`;
-                case 'segment': return `segment(${ref(s.points[0])}, ${ref(s.points[1])})`;
-                case 'line': return `line(${ref(s.points[0])}, ${ref(s.points[1])})`;
-                case 'ray': return `segment(${ref(s.points[0])}, ${pt(clip(s.points[0].at, s.points[1].at))})`;
+                case 'segment': return `Segment(${ref(s.points[0])}, ${ref(s.points[1])})`;
+                case 'line': return `Line(${ref(s.points[0])}, ${ref(s.points[1])})`;
+                case 'ray': return `Segment(${ref(s.points[0])}, ${pt(clip(s.points[0].at, s.points[1].at))})`;
             }
         }),
         ...dots.map(o => `dot(at: ${pt(o.at!)}${o.labelShown ? `, label: ${str(display(o))}` : ''})`),

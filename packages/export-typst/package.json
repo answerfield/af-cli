@@ -1,6 +1,6 @@
 {
   "name": "@answerfield/export-typst",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "files": [
     "out",
@@ -19,15 +19,18 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@answerfield/bundle": "https://github.com/answerfield/af-format/releases/download/v0.1.0/answerfield-bundle-0.1.0.tgz",
-    "@answerfield/expr": "https://github.com/answerfield/af-format/releases/download/v0.1.0/answerfield-expr-0.1.0.tgz",
-    "@answerfield/runtime-core": "https://github.com/answerfield/af-runtime/releases/download/v0.1.0/answerfield-runtime-core-0.1.0.tgz",
+    "@answerfield/bundle": "https://github.com/answerfield/af-format/releases/download/v0.2.0/answerfield-bundle-0.2.0.tgz",
+    "@answerfield/expr": "https://github.com/answerfield/af-format/releases/download/v0.2.0/answerfield-expr-0.2.0.tgz",
+    "@answerfield/runtime-core": "https://github.com/answerfield/af-runtime/releases/download/v0.2.0/answerfield-runtime-core-0.2.0.tgz",
     "@expo-google-fonts/atkinson-hyperlegible": "0.4.1",
     "@myriaddreamin/typst-ts-node-compiler": "0.7.0"
   },
   "devDependencies": {
-    "@answerfield/compiler": "https://github.com/answerfield/af-language/releases/download/v0.1.0/answerfield-compiler-0.1.0.tgz",
-    "@answerfield/language": "https://github.com/answerfield/af-language/releases/download/v0.1.0/answerfield-language-0.1.0.tgz",
+    "@answerfield/compiler": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-compiler-0.2.0.tgz",
+    "@answerfield/language": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-language-0.2.0.tgz",
+    "@answerfield/lib-geometry": "https://github.com/answerfield/af-libraries/releases/download/v0.1.0/answerfield-lib-geometry-0.1.0.tgz",
+    "@answerfield/lib-media": "https://github.com/answerfield/af-libraries/releases/download/v0.1.0/answerfield-lib-media-0.1.0.tgz",
+    "@answerfield/stdlib": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-stdlib-0.2.0.tgz",
     "@types/node": "^22.0.0",
     "langium": "~4.4.0",
     "vitest": "^5.0.5"

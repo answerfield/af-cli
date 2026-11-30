@@ -2,7 +2,7 @@
 
 import type { Bundle } from '@answerfield/bundle';
 
-export type OptionalPackage = '@answerfield/import-iqb' | '@answerfield/export-typst';
+export type OptionalPackage = '@answerfield/import-iqb' | '@answerfield/export-typst' | '@answerfield/verona/workspace';
 
 /** What `af import iqb` uses from `@answerfield/import-iqb`. */
 export interface IqbImport {
@@ -30,6 +30,11 @@ export interface TypstExport {
     renderPdf(output: TypstOutput, readAsset: (path: string) => Uint8Array | undefined): Promise<Uint8Array>;
 }
 
+/** What `af export verona` uses from `@answerfield/verona/workspace`. */
+export interface VeronaExport {
+    veronaWorkspace(bundle: Bundle, name: string, player: string): { files: Record<string, string>; media: Record<string, string>; notes: string[] };
+}
+
 /**
  * Loads an optional package; `undefined` if exactly this package is not installed. Other errors (a missing dependency
  * or file inside the package, a missing native binary) are rethrown. The specifier is a variable so `tsc` does not need
@@ -42,7 +47,7 @@ export async function loadOptional<T>(name: OptionalPackage, load: (specifier: s
         const error = e as { code?: string; message?: string };
         // Node names the missing specifier first ("Cannot find package 'x' imported from <importer>"); the importer path may contain our name too
         const missing = /^Cannot find (?:package|module) '([^']+)'/.exec(error.message ?? '')?.[1];
-        if (error.code === 'ERR_MODULE_NOT_FOUND' && missing === name) return undefined;
+        if (error.code === 'ERR_MODULE_NOT_FOUND' && (missing === name || name.startsWith(`${missing}/`))) return undefined;
         throw e;
     }
 }

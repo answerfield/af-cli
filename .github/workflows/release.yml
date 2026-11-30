@@ -1,7 +1,7 @@
 # Builds the release files of this repository when a tag v<version> is pushed and attaches them to
 # the GitHub release v<version>. The repositories above take the packages from there by URL, and
 # their lockfiles carry the checksum of exactly these files. A file already attached is never
-# replaced. The export writes this file; changes belong in the template.
+# replaced.
 name: Release
 
 on:
@@ -23,15 +23,22 @@ jobs:
       # Release URL of every package a packed package.json names; there the URL stands instead of the version.
       RELEASE_URLS: |
         {
-          "@answerfield/bundle": "https://github.com/answerfield/af-format/releases/download/v0.1.0/answerfield-bundle-0.1.0.tgz",
-          "@answerfield/cli": "https://github.com/answerfield/af-cli/releases/download/v0.1.0/answerfield-cli-0.1.0.tgz",
-          "@answerfield/compiler": "https://github.com/answerfield/af-language/releases/download/v0.1.0/answerfield-compiler-0.1.0.tgz",
-          "@answerfield/export-typst": "https://github.com/answerfield/af-cli/releases/download/v0.1.0/answerfield-export-typst-0.1.0.tgz",
-          "@answerfield/expr": "https://github.com/answerfield/af-format/releases/download/v0.1.0/answerfield-expr-0.1.0.tgz",
-          "@answerfield/import-iqb": "https://github.com/answerfield/af-cli/releases/download/v0.1.0/answerfield-import-iqb-0.1.0.tgz",
-          "@answerfield/language": "https://github.com/answerfield/af-language/releases/download/v0.1.0/answerfield-language-0.1.0.tgz",
-          "@answerfield/runtime-core": "https://github.com/answerfield/af-runtime/releases/download/v0.1.0/answerfield-runtime-core-0.1.0.tgz"
+          "@answerfield/bundle": "https://github.com/answerfield/af-format/releases/download/v0.2.0/answerfield-bundle-0.2.0.tgz",
+          "@answerfield/cli": "https://github.com/answerfield/af-cli/releases/download/v0.2.0/answerfield-cli-0.2.0.tgz",
+          "@answerfield/compiler": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-compiler-0.2.0.tgz",
+          "@answerfield/export-typst": "https://github.com/answerfield/af-cli/releases/download/v0.2.0/answerfield-export-typst-0.2.0.tgz",
+          "@answerfield/expr": "https://github.com/answerfield/af-format/releases/download/v0.2.0/answerfield-expr-0.2.0.tgz",
+          "@answerfield/import-iqb": "https://github.com/answerfield/af-cli/releases/download/v0.2.0/answerfield-import-iqb-0.2.0.tgz",
+          "@answerfield/language": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-language-0.2.0.tgz",
+          "@answerfield/lib-geometry": "https://github.com/answerfield/af-libraries/releases/download/v0.1.0/answerfield-lib-geometry-0.1.0.tgz",
+          "@answerfield/lib-media": "https://github.com/answerfield/af-libraries/releases/download/v0.1.0/answerfield-lib-media-0.1.0.tgz",
+          "@answerfield/runtime-core": "https://github.com/answerfield/af-runtime/releases/download/v0.2.0/answerfield-runtime-core-0.2.0.tgz",
+          "@answerfield/stdlib": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-stdlib-0.2.0.tgz",
+          "@answerfield/verona": "https://github.com/answerfield/af-runtime/releases/download/v0.2.0/answerfield-verona-0.2.0.tgz"
         }
+      # Folders of VS Code extensions: each is packed as <name>-<version>.vsix (npm run package).
+      VSIX: |
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,7 +55,8 @@ jobs:
           const tag = process.env.GITHUB_REF_NAME;
           const version = tag.replace(/^v/, '');
           const wrong = [];
-          for (const dir of process.env.PACKAGES.split('\n').filter(Boolean)) {
+          const dirs = `${process.env.PACKAGES}\n${process.env.VSIX ?? ''}`.split('\n').filter(Boolean);
+          for (const dir of dirs) {
             const json = JSON.parse(fs.readFileSync(`${dir}/package.json`, 'utf8'));
             if (json.version !== version) wrong.push(`${json.name} (${dir}) hat Version ${json.version}`);
           }
@@ -57,7 +65,7 @@ jobs:
             process.exit(1);
           }
           SCRIPT
-      # As the export does before packing: remove the condition af-source from exports, replace every
+      # Before packing: remove the condition af-source from exports, replace every
       # dependency on a package with a release URL (all four kinds) by the URL, write JSON with two
       # spaces and a final newline.
       - name: package.json in Release-Form
@@ -95,6 +103,14 @@ jobs:
           done
           ls -l "$RUNNER_TEMP/release"
           sha512sum "$RUNNER_TEMP"/release/*.tgz
+      # After packing the npm packages, so that their package.json stays untouched by the extension build.
+      - name: VS-Code-Erweiterung packen
+        if: env.VSIX != ''
+        run: |
+          for dir in $VSIX; do
+            (cd "$dir" && npm run package -- --out "$RUNNER_TEMP/release/")
+          done
+          sha512sum "$RUNNER_TEMP"/release/*.vsix
       # A release created in the GitHub interface without these files gets them attached; if it
       # already has a file of the same name, the run fails instead of replacing it.
       - name: Release anlegen oder Dateien anhängen
@@ -102,7 +118,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="$GITHUB_REF_NAME"
-          files=("$RUNNER_TEMP"/release/*.tgz)
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/release/*.tgz "$RUNNER_TEMP"/release/*.vsix)
           if gh release view "$tag" > /dev/null 2>&1; then
             existing=$(gh release view "$tag" --json assets --jq '.assets[].name')
             duplicate=0

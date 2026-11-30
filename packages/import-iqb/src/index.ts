@@ -54,7 +54,7 @@ export function importUnit(xmlFile: string, mediaFolder = 'media'): ImportResult
         unit, names, media: (url, hint) => media.put(url, hint), answers: new Map(), report: [],
         byId: index(unit.definition), coded, prompt: '', audios: new Set(), rules: new Map(),
         flow: analyzeFlow(unit, alias => names.take(alias)), emitted: new Set(), deferred: new Map(), pools: new Map(),
-        item, components: []
+        item, components: [], libraries: new Set()
     };
     const body = convertUnitBody(ctx);
     const coding = convertCoding(ctx);
@@ -66,6 +66,8 @@ export function importUnit(xmlFile: string, mediaFolder = 'media'): ImportResult
     ];
     const source = preferNumberGaps([
         ...header,
+        ...[...ctx.libraries].sort().map(l => `use ${l}`),
+        ...(ctx.libraries.size > 0 ? [''] : []),
         `item ${item} ${str(unit.label)} {`,
         ...body,
         '}',

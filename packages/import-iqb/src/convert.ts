@@ -58,6 +58,8 @@ export interface Context {
     item: string;
     /** Generated top-level declarations (components for GeoGebra applets). */
     components: string[][];
+    /** Libraries the generated source uses (`use` lines); GeoGebra drawings need geometry. */
+    libraries: Set<string>;
 }
 
 const INDENT = '  ';
@@ -283,6 +285,7 @@ function convertGeoGebra(ctx: Context, el: AspectElement, indent: string): strin
         ctx.answers.set(`${el.id}_${label}`, { kind: 'point', name, expr: `${name}[${index}]` });
     }
     if (geo.component.length > 0) ctx.components.push(geo.component);
+    ctx.libraries.add('geometry');
     note(ctx, el, geo.notes.some(n => n.fidelity !== 'kept') ? 'approximated' : 'kept',
         geo.kind === 'board' ? 'GeoGebra → Zeichnen auf dem Raster (Geoboard)' : 'GeoGebra → Ebene mit ziehbaren Punkten');
     return geo.lines(name, indent);

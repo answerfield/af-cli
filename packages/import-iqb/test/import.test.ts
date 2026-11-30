@@ -6,6 +6,8 @@ import { URI } from 'langium';
 import { NodeFileSystem } from 'langium/node';
 import { CodingSchemeFactory } from '@iqb/responses';
 import { createItemServices, loadBuiltinDocuments } from '@answerfield/language';
+import { LIBRARY as GEOMETRY } from '@answerfield/lib-geometry';
+import { LIBRARY as MEDIA } from '@answerfield/lib-media';
 import { compileDocument } from '@answerfield/compiler';
 import { codeResponses } from '@answerfield/runtime-core';
 import type { ResponseSet } from '@answerfield/bundle';
@@ -15,6 +17,7 @@ import { analyzeFlow } from '../src/flow.js';
 import { Names, str } from '../src/text.js';
 import { Media } from '../src/unit.js';
 import { translateGeoGebra } from '../src/geogebra.js';
+import { LIBRARY as STD } from '@answerfield/stdlib';
 
 const FIXTURE = join(__dirname, 'fixtures/demo.xml');
 
@@ -83,7 +86,7 @@ describe('Import einer Unit', () => {
             mkdirSync(join(dir, p, '..'), { recursive: true });
             writeFileSync(join(dir, p), data);
         }
-        const { shared, Item } = createItemServices(NodeFileSystem);
+        const { shared, Item } = createItemServices(NodeFileSystem, { libraries: [STD, GEOMETRY, MEDIA] });
         await loadBuiltinDocuments(shared);
         const document = await shared.workspace.LangiumDocuments.getOrCreateDocument(URI.file(join(dir, 'demo1.af')));
         await shared.workspace.DocumentBuilder.build([document], { validation: true });
@@ -178,7 +181,7 @@ describe('Ziehen und Ablegen', () => {
         expect(result.report.filter(r => r.type === 'drop-list').every(r => r.fidelity === 'kept')).toBe(true);
 
         writeFileSync(join(dir, 'drag1.af'), result.source);
-        const { shared } = createItemServices(NodeFileSystem);
+        const { shared } = createItemServices(NodeFileSystem, { libraries: [STD, GEOMETRY, MEDIA] });
         await loadBuiltinDocuments(shared);
         const document = await shared.workspace.LangiumDocuments.getOrCreateDocument(URI.file(join(dir, 'drag1.af')));
         await shared.workspace.DocumentBuilder.build([document], { validation: true });
@@ -240,7 +243,7 @@ describe('Älteres Unit-Format (4.2.0)', () => {
         expect(result.source).toContain('x03a: correct(manual("Code 1 (0 P.): 1. Feld gewählt; Code 2 (1 P.): 2. Feld gewählt"))');
 
         writeFileSync(join(dir, 'old1.af'), result.source);
-        const { shared } = createItemServices(NodeFileSystem);
+        const { shared } = createItemServices(NodeFileSystem, { libraries: [STD, GEOMETRY, MEDIA] });
         await loadBuiltinDocuments(shared);
         const document = await shared.workspace.LangiumDocuments.getOrCreateDocument(URI.file(join(dir, 'old1.af')));
         await shared.workspace.DocumentBuilder.build([document], { validation: true });
@@ -284,7 +287,7 @@ describe('GeoGebra', () => {
             '15 | 6'), { component: 'GeoT', label: 'Zeichne', tracked: [], media: () => 'm.png' });
         expect(geo.kind).toBe('board');
         const lines = geo.lines('drawn', '').join('\n');
-        expect(lines).toContain('segment((0 | 0), (2 | 2))');
+        expect(lines).toContain('Segment((0 | 0), (2 | 2))');
         expect(lines).toContain('drawn = Geoboard(cols: 2, rows: 2, at: (0 | 0), label: "Raster mit 3 mal 3 Punkten")');
         expect(lines).not.toContain('dot(');
     });
@@ -296,7 +299,7 @@ describe('GeoGebra', () => {
         expect(geo.kind).toBe('points');
         const source = geo.component.join('\n');
         expect(source).toContain('state p1: Point? = (1 | 1)');
-        expect(source).toContain('segment(p1, p2)');
+        expect(source).toContain('Segment(p1, p2)');
         expect(source).toMatch(/value\(bind: p2, min: \([^)]*\), max: \([^)]*\), step: 1, label: "Punkt D"\)/);
         expect(source).toContain('response [p1, p2]');
         expect(geo.tracked.get('D')).toBe(2);
